@@ -1,0 +1,149 @@
+---
+title: "Analyze of Water and Nutrients"
+author: Student H
+format: docx
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+#| label: setup
+#| echo: false
+#| message: false
+
+# Load packages
+library(tidyverse)
+library(scales)
+edible_plants <- readr::read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-02-03/edible_plants.csv')
+
+```
+
+## Introduction
+
+- The "edible_plants" dataset includes characteristics and condtions of 146 edible plants species collected for various cultivations.
+
+- The original dataset come from the Edibleplants websitesdata/2026/2026-02-03/readme.md, 
+
+- The relationship between water requrments and nutrients requirements is expected to be positive since plants need both water and nutrients. 
+
+- Here, we analyze the edibleplants dataset to answer the following questions: 
+
+  - How amount of water is required in each cultivation?
+  - How amount of nutrients is required in each cultivation?
+  - How does the relationship between water requirements and nutrients requirements is?
+
+## Data visualization
+
+```{r}
+#| echo: false
+
+library(stringr)
+
+x <- edible_plants |>
+  select(nutrients, cultivation)
+
+x$nutrients <- str_replace_all(x$nutrients, "high", "High")
+x$nutrients <- str_replace_all(x$nutrients, "low", "Low") 
+
+x$nutrients_category <- factor(x$nutrients, levels = c('High', 'High potassium fertiliser every 2 weeks.', 'Medium to High', 'Medium', 'Low'))
+
+ggplot(
+  data = x, 
+  mapping = aes(
+    x = cultivation,
+    fill = nutrients_category
+  )
+) +
+  geom_bar(position = "fill") +
+  scale_x_discrete(limit = c("Cucurbit", "Solanum", "Brassica", "Solanaceae", "Salad", "Umbelliferae", "Legume", "Miscellaneous", "Brassicas", "Allium", "Chenopodiaceae", "Lamiaceae")) +
+  scale_y_continuous(labels = scales :: percent) +
+  scale_fill_manual(values = c("#E41A1C", "#FE7F00", "#FFFF33", "#4DAF4A", "#467CF3FF")) +
+  labs(
+    title = "Figure 1",
+    subtitle = "Change in water consumption in cultivations", 
+    x = "cultivation",
+    y = "nutrients"
+  )
+
+```
+
+```{r}
+#| echo: false
+
+y <- edible_plants |>
+  select(water, cultivation)
+
+y$water <- str_replace_all(y$water, "high", "High")
+y$water <- str_replace_all(y$water, "low", "Low")
+y$water <- str_replace_all(y$water, "very", "Very")
+
+y$water_category <- factor(y$water, levels = c('Very High', 'High', 'Medium', 'Low', 'Very Low'))
+
+ggplot(
+  data = y, 
+  mapping = aes(
+    x = cultivation,
+    fill = water_category
+  )
+) +
+  geom_bar(position = "fill") +
+  scale_x_discrete(limit = c("Cucurbit", "Solanum", "Brassica", "Solanaceae", "Salad", "Umbelliferae", "Legume", "Miscellaneous", "Brassicas", "Allium", "Chenopodiaceae", "Lamiaceae")) +
+  scale_y_continuous(labels = scales :: percent) +
+  scale_fill_manual(values = c("#E41A1C", "#FE7F00", "#FFFF33", "#4DAF4A", "#467CF3FF")) +
+  labs(
+    title = "Figure 2",
+    subtitle = "Change in water consumption in cultivations", 
+    x = "water",
+    y = "cultivations"
+  )
+
+
+```
+
+
+```{r}
+#| echo: false
+
+library(stringr)
+
+z <- edible_plants |>
+  select(nutrients, water)
+
+z$nutrients <- str_replace_all(z$nutrients, "high", "High")
+z$nutrients <- str_replace_all(z$nutrients, "low", "Low")
+
+z$water <- str_replace_all(z$water, "high", "High")
+z$water <- str_replace_all(z$water, "low", "Low")
+z$water <- str_replace_all(z$water, "very", "Very")
+
+z$nutrients_category <- factor(z$nutrients, levels = c('High', 'High potassium fertiliser every 2 weeks.', 'Medium to High', 'Medium', 'Low'))
+
+ggplot(
+  data = z, 
+  mapping = aes(
+    x = water,
+    fill = nutrients_category
+  )
+) +
+  geom_bar(position = "fill") +
+  scale_x_discrete(limit = c("Very High", "High", "Medium", "Low", "Very Low")) +
+  scale_y_discrete(limit = c("High", "High potassuem fertileser every 2 weeks", "Medium to high", "Medium", "Low")) +
+  scale_y_continuous(labels = scales :: percent) +
+  scale_fill_manual(values = c("#E41A1C", "#FE7F00", "#FFFF33", "#4DAF4A", "#467CF3FF")) +
+  labs(
+    title = "Figure 3",
+    subtitle = "Change in nutrients consumption in water", 
+    x = "water",
+    y = "nutrients"
+  )
+
+```
+
+{{< pagebreak >}}
+
+## Discussion
+
+- Figure 1 shows the rate of nutrients need in each cultivation. While Cucurbit and Solanum require "High" amount of water, Lamiaceae do not use much amount of water.
+- Figure 2 illustrates the amount of water which each cultivation requires to grow plants. Solanaceae and Legume need a very high amount of water, while in Legume we use water from very high to very low depending on species. Overview, each cultivation needs different amount of water from the amount of nutrients. 
+- Figure 3 says the relationship between the amount of water and nutrients. As we see in Figure 1 and Figure 2, there is no relationship between water consumption and nutrients consumption. Vegetables which need "High" amount of water consume "High" amount of nutrients. Also, Vegetables which absorb "Low" amount of water require "Low" amount of nutrients. Still, water consumption seems to accept with nutrients requirements except with the water category; "very High" and "Very low". 
+- In conclusion, there seems to be relationship between water requirements and nutrients requirements without the category of "Very High" and "Very Low". 
